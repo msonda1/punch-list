@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- Punch List 1.0. One self-contained file: no server, no outside libraries. Your tasks stay in this browser. -->
+<!-- Punch List 1.1. One self-contained file: no server, no outside libraries. Your tasks stay in this browser. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -87,11 +87,12 @@ body::before { content: ""; position: fixed; top: 0; left: 0; right: 0; height: 
 .count { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 0 8px 8px; }
 .count-main { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .count-main b { font: 600 46px/.95 var(--fig); letter-spacing: -.005em; }
-.count-main span { font-size: 16px; color: var(--strip-ink2); white-space: nowrap; }
-.count-side { text-align: right; font-size: 14px; line-height: 1.35; color: var(--strip-ink2); white-space: nowrap; min-height: 38px; display: flex; flex-direction: column; justify-content: flex-end; }
+.count-main span { font-size: 16px; color: var(--strip-ink2); white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.count-side { flex: none; text-align: right; font-size: 14px; line-height: 1.35; color: var(--strip-ink2); white-space: nowrap; min-height: 38px; display: flex; flex-direction: column; justify-content: flex-end; }
 .count-side > span { display: block; }
 .count-side .hot { color: var(--strip-over); font-weight: 600; }
 .count-side .amb { color: #F3CF7A; font-weight: 600; }
+.count-side .win { color: #FFFFFF; font-weight: 600; }
 .count-side .ic { display: inline-block; width: 13px; height: 13px; vertical-align: -2px; margin-right: 4px; }
 .rail { height: 6px; border-radius: 3px; background: var(--strip-track); margin: 3px 8px 11px; overflow: hidden; }
 .rail i { display: block; height: 100%; width: 0; background: #FFFFFF; border-radius: 3px; transition: width .25s ease-out; }
@@ -202,6 +203,7 @@ li.going { transition: opacity .3s ease-out .05s; opacity: .45; }
 .empty .btn { margin-top: 16px; }
 .more { padding: 12px 12px 0; }
 .plan-line { padding: 12px 12px 0; }
+.note.lone { padding: 18px 16px 0; }
 
 .banner { display: flex; align-items: center; gap: 10px; margin: 10px 12px 0; padding: 10px 10px 10px 14px; background: var(--surface); border: 1px solid var(--line); border-left: 4px solid var(--line2); border-radius: 11px; font-size: 14.5px; }
 .banner p { flex: 1; min-width: 0; }
@@ -227,7 +229,7 @@ li.going { transition: opacity .3s ease-out .05s; opacity: .45; }
 /* Quick add hangs just below the phone's status bar, so the clock and battery stay readable on the dark strip behind them. */
 .wrap.top { justify-content: flex-start; padding-top: env(safe-area-inset-top, 0px); }
 .sheet {
-  pointer-events: auto; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  pointer-events: auto; max-height: 92%; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; overflow-anchor: none;
   background: var(--surface); border-radius: 18px 18px 0 0; box-shadow: 0 -8px 30px rgba(0, 0, 0, .25);
   padding: 0 max(16px, env(safe-area-inset-right, 0px)) calc(20px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
   animation: rise .2s ease-out;
@@ -270,11 +272,33 @@ li.going { transition: opacity .3s ease-out .05s; opacity: .45; }
 .big-title { font-size: 19px; line-height: 1.3; font-weight: 600; word-break: break-word; overflow-wrap: anywhere; margin-top: 4px; }
 .notebox { margin-top: 10px; padding: 10px 12px; background: var(--field); border-radius: 10px; font-size: 15px; white-space: pre-wrap; word-break: break-word; overflow-wrap: anywhere; }
 
+/* the repeat editor in a task */
+.rep > * + * { margin-top: 10px; }
+.rep-row { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 10px; }
+.rep-k { flex: none; min-width: 52px; font-size: 14.5px; color: var(--ink2); }
+.rep-u { font-size: 16px; }
+.rep-row select { flex: 1 1 130px; width: auto; min-width: 0; min-height: 44px; padding-top: 8px; padding-bottom: 8px; }
+.rep-row select.narrow { flex: 0 1 92px; }
+.stepper { flex: none; display: inline-flex; align-items: center; border: 1px solid var(--line2); border-radius: 11px; background: var(--surface); }
+.stepper button { width: 46px; height: 42px; border: 0; background: none; color: var(--ink); padding: 12px 14px; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; }
+.stepper button:disabled { opacity: .3; }
+.stepper button svg { display: block; width: 100%; height: 100%; }
+.stepper button:active:not(:disabled), .wd-row button:active { opacity: .65; }
+.stepper b { min-width: 30px; text-align: center; font: 600 22px/1 var(--fig); font-variant-numeric: tabular-nums; }
+.wd-row { display: flex; gap: 4px; }
+.wd-row button { flex: 1 1 0; min-width: 0; min-height: 44px; padding: 0; border: 1px solid var(--line2); border-radius: 10px; background: var(--surface); font-size: 13.5px; font-weight: 600; color: var(--ink); }
+.wd-row button[aria-pressed="true"] { background: var(--solid); border-color: var(--solid); color: var(--on-solid); }
+.rep .rep-link { margin: 2px 0 -4px -8px; }
+.rep-says { margin-top: 10px; }
+.rep-says b { color: var(--ink); font-weight: 600; }
+
 /* quick add */
 #addText { font-size: 18px; padding: 12px 14px; background: var(--surface); border-width: 2px; border-color: var(--ink); }
 #addForm .chips { margin-top: 10px; }
 .saves { font-size: 13.5px; color: var(--ink2); margin-top: 7px; min-height: 18px; overflow-wrap: anywhere; }
 .saves b { color: var(--ink); }
+.rep-read { color: var(--ink); font-weight: 600; }
+.rep-read .ic { width: 13px; height: 13px; margin-right: 5px; vertical-align: -2px; }
 #addSteps input { margin-top: 8px; }
 #addGo { margin-top: 12px; }
 .added { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 14px; color: var(--ink2); min-height: 40px; }
@@ -415,7 +439,7 @@ th { font-weight: 600; color: var(--ink2); border-top: 0; }
     <ul class="help start">
       <li><b>Capture fast.</b> Type it, end with a day or a #topic, done.</li>
       <li><b>See what waits.</b> Every task counts its days on the list.</li>
-      <li><b>Close out today.</b> A short list you pull in each morning.</li>
+      <li><b>Close out today.</b> Pull in what you will finish and count what you close.</li>
       <li><b>Watch the score.</b> What you close, charted over time.</li>
     </ul>
     <p class="note">Your tasks stay on this phone. Nothing is sent anywhere.</p>
@@ -521,6 +545,7 @@ th { font-weight: 600; color: var(--ink2); border-top: 0; }
         <div class="chips" id="addTopics" role="group" aria-label="Topic"></div>
         <div class="chips" id="addDue" role="group" aria-label="Due date"></div>
         <div class="chips" id="addOpts" role="group" aria-label="More"></div>
+        <div class="chips" id="addRep" role="group" aria-label="Repeat" hidden></div>
         <div id="addSteps" hidden></div>
         <button type="submit" class="btn primary block" id="addGo">Add task</button>
       </form>
@@ -543,12 +568,18 @@ var PL = (function () {
   var APP_ID = 'punch-list';
   var VERSION = 1;
   var MAX_TITLE = 300, MAX_NOTE = 4000, MAX_STEP = 200, MAX_STEPS = 60, MAX_TOPIC = 28, MAX_TOPICS = 24, COLORS = 8;
-  var STALE_CHOICES = [14, 21, 30], LIMIT_CHOICES = [3, 5, 7, 0], AGING = 7, OLD = 60;
+  var STALE_CHOICES = [14, 21, 30], AGING = 7, OLD = 60;
+  /* Days before its due date that the next round of a repeating task goes back on the list. -1: as soon as this round is done. */
+  var LEADS = [0, 1, 3, 7, 14, 30, -1];
+  var WDS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var MOS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
   /* ---------- small helpers ---------- */
   function tidy(s) { return String(s == null ? '' : s).replace(/\s+/g, ' ').trim(); }
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function isInt(v) { return typeof v === 'number' && isFinite(v) && Math.floor(v) === v; }
+  function plural(n, w, ws) { return n + ' ' + (n === 1 ? w : (ws || w + 's')); }
   function median(a) {
     if (!a.length) return null;
     var s = a.slice().sort(function (x, y) { return x - y; }), m = Math.floor(s.length / 2);
@@ -578,7 +609,7 @@ var PL = (function () {
   function blank() {
     return {
       topics: [], tasks: [], nextId: 1, nextTopic: 1,
-      settings: { limit: 5, stale: 21 },
+      settings: { stale: 21 },
       meta: { created: null, lastBackup: null, nudge: null, lastSweep: null }
     };
   }
@@ -630,58 +661,145 @@ var PL = (function () {
   }
   function topicUse(st, id) {
     var open = 0, all = 0;
-    st.tasks.forEach(function (t) { if ((t.topic == null ? null : t.topic) === id) { all++; if (isOpen(t)) open++; } });
+    st.tasks.forEach(function (t) { if (t.topic === id) { all++; if (isOpen(t)) open++; } });
     return { open: open, all: all };
   }
 
-  /* ---------- repeats ---------- */
-  var REPEATS = [
-    { key: '', label: 'Does not repeat' },
-    { key: 'd1', label: 'Every day', rep: { u: 'd', n: 1 } },
-    { key: 'wd1', label: 'Every weekday', rep: { u: 'wd', n: 1 } },
-    { key: 'w1', label: 'Every week', rep: { u: 'w', n: 1 } },
-    { key: 'w2', label: 'Every 2 weeks', rep: { u: 'w', n: 2 } },
-    { key: 'm1', label: 'Every month', rep: { u: 'm', n: 1 } },
-    { key: 'm3', label: 'Every 3 months', rep: { u: 'm', n: 3 } },
-    { key: 'y1', label: 'Every year', rep: { u: 'y', n: 1 } }
-  ];
-  function repKey(rep) { return rep ? rep.u + rep.n : ''; }
-  function repLabel(rep) {
-    if (!rep) return '';
-    var k = repKey(rep), i;
-    for (i = 0; i < REPEATS.length; i++) if (REPEATS[i].key === k) return REPEATS[i].label;
-    var unit = { d: 'day', wd: 'weekday', w: 'week', m: 'month', y: 'year' }[rep.u];
-    return 'Every ' + rep.n + ' ' + unit + 's';
+  /* ---------- repeats ----------
+     A rule says when the next round of a task is due:
+       u     'd' days, 'w' weeks, 'm' months, 'y' years
+       n     every n of them, 1 to 99
+       days  weekly: the weekdays it falls on, 0 Sunday to 6 Saturday
+       a     monthly and yearly: the day of the month (31 means the last day)
+       nth, wd  monthly: a weekday instead of a date, such as the first Monday (nth 1 to 4, or -1 for the last)
+       mo    yearly: the month, 1 to 12
+       f     true when the next round counts from the day this one is finished, not from the calendar
+       lead  how many days before its due date the next round goes back on the list (see LEADS) */
+  var NTH_NAME = { '1': 'first', '2': 'second', '3': 'third', '4': 'fourth', '-1': 'last' };
+  var MONTH_MAX = [31, 29, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  function defaultLead(u) { return u === 'm' ? 7 : u === 'y' ? 30 : 0; }
+  function dayNum(v) { v = Number(v); return isInt(v) && v >= 1 && v <= 31 ? v : 0; }
+  function cleanDays(a) {
+    var seen = {}, out = [];
+    (Array.isArray(a) ? a : []).forEach(function (d) { d = Number(d); if (isInt(d) && d >= 0 && d <= 6 && !seen[d]) { seen[d] = true; out.push(d); } });
+    return out.sort(function (x, y) { return x - y; });
   }
-  /* A repeat rule, checked. Monthly and yearly rules remember the day of the month they started on. */
+  /* A rule, checked and completed. What it leaves unsaid is read off `base`: the task's due date, or today. */
   function cleanRep(rep, base) {
     if (!rep || typeof rep !== 'object') return null;
-    var u = rep.u, n = Number(rep.n);
-    if (['d', 'wd', 'w', 'm', 'y'].indexOf(u) < 0 || !isInt(n) || n < 1 || n > 99) return null;
-    var out = { u: u, n: u === 'wd' ? 1 : n };
-    if (u === 'm' || u === 'y') {
-      var a = Number(rep.a);
-      out.a = isInt(a) && a >= 1 && a <= 31 ? a : (isYmd(base) ? dayOf(base) : 1);
+    var u = rep.u, n = Number(rep.n), b = isYmd(base) ? base : null, days = null, out, x;
+    if (u === 'wd') { u = 'w'; n = 1; days = [1, 2, 3, 4, 5]; }   // version 1.0 wrote "every weekday" this way
+    if (['d', 'w', 'm', 'y'].indexOf(u) < 0 || !isInt(n) || n < 1 || n > 99) return null;
+    out = { u: u, n: n };
+    if (rep.f) out.f = true;
+    else if (u === 'w') {
+      days = days || cleanDays(rep.days);
+      out.days = days.length ? days : [b ? dow(b) : 1];
+    } else if (u === 'm') {
+      x = Number(rep.nth);
+      if (rep.nth != null && (x === -1 || (isInt(x) && x >= 1 && x <= 4)) && rep.wd != null && isInt(Number(rep.wd)) && rep.wd >= 0 && rep.wd <= 6) { out.nth = x; out.wd = Number(rep.wd); }
+      else out.a = dayNum(rep.a) || (b ? dayOf(b) : 1);
+    } else if (u === 'y') {
+      x = Number(rep.mo);
+      out.mo = rep.mo != null && isInt(x) && x >= 1 && x <= 12 ? x : (b ? +b.slice(5, 7) : 1);
+      out.a = Math.min(dayNum(rep.a) || (b ? dayOf(b) : 1), MONTH_MAX[out.mo - 1]);
     }
+    x = Number(rep.lead);
+    out.lead = rep.lead != null && rep.lead !== '' && LEADS.indexOf(x) >= 0 ? x : defaultLead(u);
     return out;
   }
-  function stepDate(rep, d) {
-    if (rep.u === 'd') return addDays(d, rep.n);
-    if (rep.u === 'wd') { do { d = addDays(d, 1); } while (dow(d) === 0 || dow(d) === 6); return d; }
-    if (rep.u === 'w') return addDays(d, 7 * rep.n);
-    if (rep.u === 'm') return addMonths(d, rep.n, rep.a);
-    return addMonths(d, 12 * rep.n, rep.a);
+  /* A rule's week runs Monday to Sunday, so a weekend stays together. */
+  function mondayFirst(days) { return days.slice().sort(function (a, b) { return ((a + 6) % 7) - ((b + 6) % 7); }); }
+  function listDays(days) {
+    var names = mondayFirst(days).map(function (d) { return WDS[d]; });
+    return names.length < 2 ? names.join('') : names.slice(0, -1).join(', ') + ' and ' + names[names.length - 1];
   }
-  /* The next due date after `base`, never today or earlier: missed rounds are skipped, not piled up. */
+  function ordinal(n) { var t = n % 100; return n + (t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th'][n % 10]); }
+  function repLabel(rep) {
+    if (!rep) return '';
+    var unit = { d: 'day', w: 'week', m: 'month', y: 'year' }[rep.u] || 'week';
+    var every = rep.n === 1 ? 'Every ' + unit : 'Every ' + rep.n + ' ' + unit + 's';
+    if (rep.f) return plural(rep.n, unit) + ' after it is done';
+    if (rep.u === 'd') return every;
+    if (rep.u === 'w') {
+      var d = rep.days || [];
+      if (!d.length) return every;
+      if (rep.n === 1 && d.length === 7) return 'Every day';
+      if (rep.n === 1 && d.join('') === '12345') return 'Every weekday';
+      if (d.length === 1) return rep.n === 1 ? 'Every ' + DAY_NAMES[d[0]] : every + ' on ' + DAY_NAMES[d[0]];
+      return every + ' on ' + listDays(d);
+    }
+    if (rep.u === 'm') return every + (rep.nth ? ' on the ' + NTH_NAME[rep.nth] + ' ' + DAY_NAMES[rep.wd] : rep.a >= 31 ? ' on the last day' : ' on the ' + ordinal(rep.a));
+    return every + ' on ' + MOS[(rep.mo || 1) - 1] + ' ' + rep.a;
+  }
+  function lastDay(first) { return +monthEnd(first).slice(8, 10); }
+  function nthWeekday(first, nth, wd) {
+    if (nth < 0) { var end = monthEnd(first); return addDays(end, -((dow(end) - wd + 7) % 7)); }
+    return addDays(first, ((wd - dow(first) + 7) % 7) + 7 * (nth - 1));
+  }
+  /* Which one of its weekday a date is in its month: 1 to 4, or -1 when it is the fifth, which only the last can be. */
+  function nthOf(d) { var k = Math.ceil(dayOf(d) / 7); return k > 4 ? -1 : k; }
+  function inMonth(rep, first) { return rep.nth ? nthWeekday(first, rep.nth, rep.wd) : first.slice(0, 8) + pad2(Math.min(rep.a || 1, lastDay(first))); }
+  function inYear(rep, y) { var first = y + '-' + pad2(rep.mo || 1) + '-01'; return first.slice(0, 8) + pad2(Math.min(rep.a || 1, lastDay(first))); }
+  /* The round after the one dated d. In a weekly rule, the rest of this week's days come first; then it skips ahead n weeks. */
+  function after(rep, d) {
+    var i, w, k, days;
+    if (rep.u === 'd') return addDays(d, rep.n);
+    if (rep.u === 'w') {
+      w = (dow(d) + 6) % 7; days = mondayFirst(rep.days && rep.days.length ? rep.days : [dow(d)]);
+      for (i = 0; i < days.length; i++) { k = (days[i] + 6) % 7; if (k > w) return addDays(d, k - w); }
+      return addDays(d, 7 * rep.n - w + (days[0] + 6) % 7);
+    }
+    if (rep.u === 'm') return inMonth(rep, addMonths(monthStart(d), rep.n));
+    return inYear(rep, +d.slice(0, 4) + rep.n);
+  }
+  /* The due date of the next round. Never today or earlier: missed rounds are skipped, not piled up. */
   function nextDue(rep, base, today) {
-    var d = stepDate(rep, base), guard = 0;
-    while (d <= today && guard++ < 20000) d = stepDate(rep, d);
+    var d, guard = 0;
+    if (rep.f) return rep.u === 'd' ? addDays(today, rep.n) : rep.u === 'w' ? addDays(today, 7 * rep.n) : addMonths(today, (rep.u === 'y' ? 12 : 1) * rep.n);
+    d = after(rep, base);
+    while (d <= today && guard++ < 40000) d = after(rep, d);
     return d;
+  }
+  /* The first round on or after today, for a task that gets a rule but has no date yet. */
+  function firstOn(rep, today) {
+    var i, d;
+    if (!rep || rep.f) return null;
+    if (rep.u === 'd') return today;
+    if (rep.u === 'w') {
+      for (i = 0; i < 7; i++) { d = addDays(today, i); if (!rep.days || rep.days.indexOf(dow(d)) >= 0) return d; }
+      return today;
+    }
+    if (rep.u === 'm') { d = inMonth(rep, monthStart(today)); return d >= today ? d : inMonth(rep, addMonths(monthStart(today), 1)); }
+    d = inYear(rep, +today.slice(0, 4));
+    return d >= today ? d : inYear(rep, +today.slice(0, 4) + 1);
+  }
+  /* True when a date is one the rule itself would land on. */
+  function fits(rep, d) {
+    if (!rep || !isYmd(d) || rep.f || rep.u === 'd') return true;
+    if (rep.u === 'w') return !rep.days || rep.days.indexOf(dow(d)) >= 0;
+    if (rep.u === 'm') return inMonth(rep, monthStart(d)) === d;
+    return inYear(rep, +d.slice(0, 4)) === d;
+  }
+  /* The due date a task should carry once it has this rule: its own date when that fits the rule, otherwise the rule's next day. */
+  function fitDue(rep, due, today) {
+    if (!rep || rep.f) return isYmd(due) ? due : null;
+    return isYmd(due) && fits(rep, due) ? due : firstOn(rep, today);
+  }
+  /* The day a round due on `due` goes back on the list. */
+  function wakeOn(rep, due, today) {
+    if (!rep || !isYmd(due) || rep.lead < 0) return today;
+    var d = addDays(due, -(rep.lead || 0));
+    return d > today ? d : today;
   }
 
   /* ---------- tasks ---------- */
   function findTask(st, id) { for (var i = 0; i < st.tasks.length; i++) if (st.tasks[i].id === id) return st.tasks[i]; return null; }
   function isOpen(t) { return !t.done && !t.drop; }
+  /* The next round of a repeating task waits off the list until its day, kept in `wk`. Until then it is open, but not live.
+     Only that mark makes a task wait: one whose added date looks a day ahead after a change of time zone stays on the list. */
+  function isWaiting(t, today) { return isOpen(t) && !!t.wk && t.wk > today; }
+  function isLive(t, today) { return isOpen(t) && !(t.wk && t.wk > today); }
   function isDone(t) { return !!t.done; }
   function isDropped(t) { return !t.done && !!t.drop; }
   function closedOn(t) { return t.done || t.drop || null; }
@@ -694,7 +812,7 @@ var PL = (function () {
     t.steps.push(step);
     return step;
   }
-  /* f: { t, n, topic, due, flag, today, steps: [text], rep, c } */
+  /* f: { t, n, topic, due, flag, today, steps: [text], rep, c, start }. start: a later day for a repeating round to come onto the list. */
   function addTask(st, f, today, now) {
     var title = tidy(f && f.t).slice(0, MAX_TITLE);
     if (!title) return null;
@@ -706,8 +824,12 @@ var PL = (function () {
     if (f.flag) t.flag = true;
     if (f.today) t.today = today;
     (f.steps || []).forEach(function (s) { pushStep(t, s); });
-    var rep = cleanRep(f.rep, t.due || today);
-    if (rep) t.rep = rep;
+    var rep = cleanRep(f.rep, t.due || today), first;
+    if (rep) {
+      t.rep = rep;
+      if (!t.due && (first = firstOn(rep, today))) t.due = first;
+      if (isYmd(f.start) && f.start > today && t.due && f.start <= t.due) { t.c = t.wk = f.start; delete t.today; }
+    }
     if (f.demo) t.demo = true;
     st.tasks.push(t);
     if (!st.meta.created) st.meta.created = today;
@@ -720,16 +842,26 @@ var PL = (function () {
     if ('t' in f) { var title = tidy(f.t).slice(0, MAX_TITLE); if (title) t.t = title; }
     if ('n' in f) { var note = cleanNote(f.n); if (note) t.n = note; else delete t.n; }
     if ('topic' in f) { if (f.topic != null && findTopic(st, f.topic)) t.topic = f.topic; else delete t.topic; }
-    if ('due' in f) {
-      if (isYmd(f.due)) t.due = f.due; else delete t.due;
-      if (t.rep && (t.rep.u === 'm' || t.rep.u === 'y') && t.due) t.rep.a = dayOf(t.due);
-    }
+    if ('due' in f) { if (isYmd(f.due)) t.due = f.due; else delete t.due; }
     if ('flag' in f) { if (f.flag) t.flag = true; else delete t.flag; }
     if ('today' in f) { if (f.today && isOpen(t)) { if (!t.today) t.today = today; } else delete t.today; }
-    if ('rep' in f) { var rep = cleanRep(f.rep, t.due || today); if (rep) t.rep = rep; else delete t.rep; }
-    if ('c' in f && isYmd(f.c)) { var lim = closedOn(t) || today; t.c = f.c <= lim ? f.c : lim; }
+    if ('rep' in f) {
+      var rep = cleanRep(f.rep, t.due || today), first;
+      if (rep) { t.rep = rep; if (!t.due && isOpen(t) && (first = firstOn(rep, today))) t.due = first; }
+      else delete t.rep;
+    }
+    if ('c' in f && isYmd(f.c) && !isWaiting(t, today)) { var lim = closedOn(t) || today; t.c = f.c <= lim ? f.c : lim; }
+    settle(t, today);
     return t;
   }
+  /* A waiting round follows its due date and its rule. Without both, or once it is planned for today, it has nothing to wait for. */
+  function settle(t, today) {
+    if (!isWaiting(t, today)) return;
+    var on = t.rep && t.due && !t.today ? wakeOn(t.rep, t.due, today) : today;
+    t.c = on;
+    if (on > today) t.wk = on; else delete t.wk;
+  }
+  function wakeNow(st, id, today) { var t = findTask(st, id); if (t && isWaiting(t, today)) { t.c = today; delete t.wk; } return t; }
   function addStep(st, id, text) { var t = findTask(st, id); return t ? pushStep(t, text) : null; }
   function findStep(t, sid) { for (var i = 0; i < t.steps.length; i++) if (t.steps[i].id === sid) return t.steps[i]; return null; }
   function editStep(st, id, sid, text) {
@@ -764,17 +896,20 @@ var PL = (function () {
 
   /* A task leaving the list remembers that it was on today's plan, so an undo the same day puts it straight back there. */
   function offToday(t) { if (t.today) { t.wt = t.today; delete t.today; } else delete t.wt; }
-  /* Completing a repeating task puts the next round on the list. Returns { task, spawned }. */
+  /* A waiting round that is closed early counts as on the list from that day. It remembers when it was due back, for an undo. */
+  function offWait(t, today) { if (t.wk && t.wk > today) { t.wc = t.wk; t.c = today; } else delete t.wc; delete t.wk; }
+  /* Completing a repeating task lines up its next round. Returns { task, spawned }. */
   function completeTask(st, id, today, now) {
     var t = findTask(st, id);
     if (!t || !isOpen(t)) return null;
     t.done = today; t.dt = isInt(now) ? now : Date.now();
-    offToday(t);
-    var spawned = null;
+    offToday(t); offWait(t, today);
+    var spawned = null, due;
     if (t.rep) {
+      due = nextDue(t.rep, t.due || today, today);
       spawned = addTask(st, {
         t: t.t, n: t.n, topic: t.topic, flag: t.flag, rep: t.rep, demo: t.demo,
-        due: nextDue(t.rep, t.due || today, today),
+        due: due, start: wakeOn(t.rep, due, today),
         steps: t.steps.map(function (s) { return s.t; })
       }, today, t.dt + 1);
       if (spawned) t.nx = spawned.id;
@@ -789,8 +924,8 @@ var PL = (function () {
       var nx = findTask(st, t.nx);
       if (nx && isOpen(nx)) { st.tasks.splice(st.tasks.indexOf(nx), 1); removed.push(nx.id); }
     }
-    if (t.wt && closedOn(t) === today) t.today = t.wt;
-    delete t.wt; delete t.nx; delete t.done; delete t.dt; delete t.drop;
+    if (closedOn(t) === today) { if (t.wt) t.today = t.wt; if (t.wc && t.wc > today && !t.today && t.rep && t.due && t.wc <= t.due) t.c = t.wk = t.wc; }
+    delete t.wt; delete t.wc; delete t.nx; delete t.done; delete t.dt; delete t.drop;
     return { task: t, removed: removed };
   }
   /* Dropped tasks leave the list without counting as done. They stay in the log until deleted for good. */
@@ -798,7 +933,7 @@ var PL = (function () {
     var t = findTask(st, id);
     if (!t || !isOpen(t)) return null;
     t.drop = today;
-    offToday(t);
+    offToday(t); offWait(t, today);
     return t;
   }
   function purgeTask(st, id) {
@@ -818,7 +953,8 @@ var PL = (function () {
   /* Days until due: negative when overdue, null when there is no date. */
   function dueIn(t, today) { return t.due ? dayDiff(t.due, today) : null; }
   function lateBy(t) { return t.done && t.due ? Math.max(0, dayDiff(t.done, t.due)) : null; }
-  function openTasks(st) { return st.tasks.filter(isOpen); }
+  /* What is on the list today. Rounds still waiting for their day are left out. */
+  function openTasks(st, today) { return st.tasks.filter(function (t) { return isLive(t, today); }); }
   /* Priority first, then the nearest due date, then whatever has waited longest. */
   function bySmart(a, b) {
     var f = (b.flag ? 1 : 0) - (a.flag ? 1 : 0);
@@ -835,6 +971,7 @@ var PL = (function () {
     st.tasks.forEach(function (t) {
       if (t.done === today) { v.done.push(t); return; }
       if (!isOpen(t)) return;
+      if (isWaiting(t, today)) return;
       if (t.due && t.due < today) v.over.push(t);
       else if (t.due === today) v.due.push(t);
       else if (t.today) v.plan.push(t);
@@ -845,7 +982,7 @@ var PL = (function () {
     v.left = v.over.length + v.due.length + v.plan.length;
     return v;
   }
-  function onToday(t, today) { return isOpen(t) && (!!t.today || (!!t.due && t.due <= today)); }
+  function onToday(t, today) { return isLive(t, today) && (!!t.today || (!!t.due && t.due <= today)); }
 
   function matches(t, words) {
     if (!words.length) return true;
@@ -854,15 +991,26 @@ var PL = (function () {
     return true;
   }
   function words(q) { var s = tidy(q).toLowerCase(); return s ? s.split(' ') : []; }
-  /* Open tasks in sections. mode: 'topic' | 'due' | 'age'. opts.topic: a topic id, 'none', or null for all. opts.q: search words. */
-  function groups(st, mode, today, opts) {
-    opts = opts || {};
-    var w = words(opts.q), list = openTasks(st).filter(function (t) {
-      if (opts.topic === 'none' && t.topic != null) return false;
+  /* opts.topic: a topic id, 'none', or null for all. opts.q: search words. */
+  function picker(st, opts) {
+    var w = words(opts.q);
+    return function (t) {
+      if (opts.topic === 'none' && t.topic != null && findTopic(st, t.topic)) return false;
       if (opts.topic != null && opts.topic !== 'none' && t.topic !== opts.topic) return false;
       return matches(t, w);
+    };
+  }
+  /* Repeating rounds that are not on the list yet, soonest first. */
+  function waiting(st, today, opts) {
+    return st.tasks.filter(function (t) { return isWaiting(t, today); }).filter(picker(st, opts || {})).sort(function (a, b) {
+      if (a.wk !== b.wk) return a.wk < b.wk ? -1 : 1;
+      return bySmart(a, b);
     });
-    var out = [], stale = st.settings.stale;
+  }
+  /* The list in sections. mode: 'topic' | 'due' | 'age'. */
+  function groups(st, mode, today, opts) {
+    opts = opts || {};
+    var list = openTasks(st, today).filter(picker(st, opts)), out = [], stale = st.settings.stale;
     function sec(key, title, tasks, extra) {
       if (!tasks.length) return;
       var g = { key: key, title: title, tasks: tasks };
@@ -898,14 +1046,14 @@ var PL = (function () {
   }
   /* Stale tasks that deserve a decision: old, with no date still ahead of them, and not looked at in the last week. */
   function sweepList(st, today) {
-    return openTasks(st).filter(function (t) {
+    return openTasks(st, today).filter(function (t) {
       if (age(t, today) < st.settings.stale) return false;
       if (t.due && t.due > today) return false;
       if (t.today) return false;
       return !(isYmd(t.sw) && dayDiff(today, t.sw) < 7);
     }).sort(byOldest);
   }
-  function staleCount(st, today) { var n = 0; st.tasks.forEach(function (t) { if (isOpen(t) && age(t, today) >= st.settings.stale) n++; }); return n; }
+  function staleCount(st, today) { var n = 0; st.tasks.forEach(function (t) { if (isLive(t, today) && age(t, today) >= st.settings.stale) n++; }); return n; }
   /* Closed tasks by the day they left the list, newest day first. */
   function logDays(st) {
     var by = {}, days = [];
@@ -922,9 +1070,10 @@ var PL = (function () {
     });
   }
   function counts(st, today) {
-    var c = { open: 0, over: 0, stale: 0, done: 0, dropped: 0, doneToday: 0, done7: 0 }, wk = addDays(today, -6);
+    var c = { open: 0, waiting: 0, over: 0, stale: 0, done: 0, dropped: 0, doneToday: 0, done7: 0 }, wk = addDays(today, -6);
     st.tasks.forEach(function (t) {
-      if (isOpen(t)) { c.open++; if (t.due && t.due < today) c.over++; if (age(t, today) >= st.settings.stale) c.stale++; }
+      if (isWaiting(t, today)) c.waiting++;
+      else if (isOpen(t)) { c.open++; if (t.due && t.due < today) c.over++; if (age(t, today) >= st.settings.stale) c.stale++; }
       else if (t.done) { c.done++; if (t.done === today) c.doneToday++; if (t.done >= wk && t.done <= today) c.done7++; }
       else c.dropped++;
     });
@@ -990,16 +1139,113 @@ var PL = (function () {
     for (i = 0; i < topics.length; i++) if (flat(topics[i].name).indexOf(w) === 0) { hit = topics[i]; n++; }
     return n === 1 ? hit : null;
   }
-  /* Reads a due date, a #topic and a ! for priority off the END of what was typed. off: { due, topic, flag } turns a kind off. */
+  /* Repeats, as typed: "every mon wed fri", "every other week on tue", "every 15th", "first monday of the month", "monthly". */
+  var NTH_WORD = { first: 1, '1st': 1, second: 2, '2nd': 2, third: 3, '3rd': 3, fourth: 4, '4th': 4, last: -1 };
+  var UNIT_WORD = { day: 'd', days: 'd', week: 'w', weeks: 'w', wk: 'w', wks: 'w', month: 'm', months: 'm', mo: 'm', mos: 'm', year: 'y', years: 'y', yr: 'y', yrs: 'y' };
+  var ADVERB = { daily: { u: 'd', n: 1 }, weekly: { u: 'w', n: 1 }, biweekly: { u: 'w', n: 2 }, fortnightly: { u: 'w', n: 2 }, monthly: { u: 'm', n: 1 }, quarterly: { u: 'm', n: 3 }, yearly: { u: 'y', n: 1 }, annually: { u: 'y', n: 1 } };
+  var DAY_SET = { weekday: [1, 2, 3, 4, 5], weekdays: [1, 2, 3, 4, 5], weekend: [0, 6], weekends: [0, 6] };
+  /* "Read the daily" is a thing to read, not a habit: after these words the last word is left as text. */
+  var NOT_BEFORE = /(?:^|\s)(?:the|a|an|my|our|your|this|that|for|of|to|with|about|in|at|per)$/i;
+  var PART = '(?:' + alt(NTH_WORD) + ')\\s+(?:' + alt(WD) + ')|\\d{1,2}(?:st|nd|rd|th)|last\\s+day';
+  var RE_ADVERB = new RegExp('^(.*\\S)\\s+(' + alt(ADVERB) + ')(?:\\s+on\\s+(.+))?$', 'i');
+  var RE_DAYSET = new RegExp('^(.*\\S)\\s+(?:on\\s+)?(weekdays|weekends)$', 'i');
+  var RE_OF_MONTH = new RegExp('^(.*?\\S)\\s+(?:on\\s+)?(?:every\\s+)?(?:the\\s+)?(' + PART + ')\\s+of\\s+(?:the|each|every)\\s+month$', 'i');
+  var RE_COUNT = new RegExp('^(?:(other|\\d{1,2})\\s+)?(' + alt(UNIT_WORD) + ')(?:\\s+on\\s+(.+))?$');
+  var RE_NTH = new RegExp('^(' + alt(NTH_WORD) + ')\\s+(' + alt(WD) + ')$');
+  var RE_MDAY = new RegExp('^(' + alt(MO) + ')\\.?\\s+(\\d{1,2})(?:st|nd|rd|th)?$');
+  var RE_RANGE = new RegExp('\\b(' + alt(WD) + ')\\s*(?:-|to|thru|through)\\s*(' + alt(WD) + ')\\b', 'g');
+  function plain(text) {
+    return text.toLowerCase().replace(RE_RANGE, function (all, a, b) {
+      var out = [], d = WD[a], end = WD[b], guard = 0;
+      while (guard++ < 7) { out.push(WDS[d].toLowerCase()); if (d === end) break; d = (d + 1) % 7; }
+      return out.join(' ');
+    }).replace(/[,&\/]+/g, ' ').replace(/\s+and\s+/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+  /* "mon wed fri" gives [1, 3, 5]. Null as soon as one word is not a weekday. */
+  function daysIn(s) {
+    var out = [], w = s.split(' '), i;
+    if (Object.prototype.hasOwnProperty.call(DAY_SET, s)) return DAY_SET[s].slice();
+    for (i = 0; i < w.length; i++) {
+      if (!Object.prototype.hasOwnProperty.call(WD, w[i])) return null;
+      if (out.indexOf(WD[w[i]]) < 0) out.push(WD[w[i]]);
+    }
+    return out.sort(function (a, b) { return a - b; });
+  }
+  /* The part of a monthly rule that says which day: "15th", "last day", "first monday". */
+  function monthPart(s) {
+    var m;
+    s = s.replace(/^the\s+/, '');
+    if (s === 'last day') return { a: 31 };
+    if ((m = /^(\d{1,2})(?:st|nd|rd|th)$/.exec(s)) && +m[1] >= 1 && +m[1] <= 31) return { a: +m[1] };
+    if ((m = RE_NTH.exec(s))) return { nth: NTH_WORD[m[1]], wd: WD[m[2]] };
+    return null;
+  }
+  function yearPart(s) {
+    var m = RE_MDAY.exec(s.replace(/^the\s+/, ''));
+    return m && +m[2] >= 1 && +m[2] <= MONTH_MAX[MO[m[1]] - 1] ? { mo: MO[m[1]], a: +m[2] } : null;
+  }
+  /* Adds "on ..." to a rule that already has its unit. False when the words do not belong to that unit. */
+  function detail(rule, on) {
+    var days, part;
+    if (!on) return true;
+    if (rule.u === 'w') { days = daysIn(on); if (!days) return false; rule.days = days; return true; }
+    if (rule.u === 'm') { part = monthPart(on); if (!part) return false; if (part.nth) { rule.nth = part.nth; rule.wd = part.wd; } else rule.a = part.a; return true; }
+    if (rule.u === 'y') { part = yearPart(on); if (!part) return false; rule.mo = part.mo; rule.a = part.a; return true; }
+    return false;
+  }
+  function monthRule(part) { return part.nth ? { u: 'm', n: 1, nth: part.nth, wd: part.wd } : { u: 'm', n: 1, a: part.a }; }
+  /* What may follow "every". Returns a rule, or null when the words are not a repeat. */
+  function repeatSpec(text) {
+    var s = plain(text).replace(/\s+of\s+(the|each|every)\s+month$/, '').replace(/^the\s+/, ''), m, n, days, part, rule;
+    if (!s) return null;
+    if ((m = RE_COUNT.exec(s))) {
+      n = m[1] === 'other' ? 2 : m[1] ? +m[1] : 1;
+      if (n < 1 || n > 99) return null;
+      rule = { u: UNIT_WORD[m[2]], n: n };
+      return detail(rule, m[3]) ? rule : null;
+    }
+    if ((m = /^other\s+(.+)$/.exec(s)) && (days = daysIn(m[1]))) return { u: 'w', n: 2, days: days };
+    if ((days = daysIn(s))) return { u: 'w', n: 1, days: days };
+    if ((part = monthPart(s))) return monthRule(part);
+    if ((part = yearPart(s))) return { u: 'y', n: 1, mo: part.mo, a: part.a };
+    return null;
+  }
+  /* The words before a repeat: a trailing "on" belongs to the repeat, and some words mean it was not a repeat at all. */
+  function lead(rest) {
+    var m = RE_ON.exec(rest);
+    if (m) rest = m[1];
+    return NOT_BEFORE.test(rest) ? null : rest;
+  }
+  /* A repeat at the very end of the text, or null. Returns { rule, rest }. */
+  function trailingRepeat(s) {
+    var re = /\s+every\s+/gi, m, rule, rest;
+    if ((m = RE_OF_MONTH.exec(s))) return (rest = lead(m[1])) && !/^(every|on|the)$/i.test(rest) ? { rule: monthRule(monthPart(plain(m[2]))), rest: rest } : null;
+    while ((m = re.exec(s))) {
+      rule = repeatSpec(s.slice(m.index + m[0].length));
+      if (rule && (rest = lead(s.slice(0, m.index)))) return { rule: rule, rest: rest };
+      re.lastIndex = m.index + 1;
+    }
+    if ((m = RE_DAYSET.exec(s)) && (rest = lead(m[1]))) return { rule: { u: 'w', n: 1, days: DAY_SET[m[2].toLowerCase()].slice() }, rest: rest };
+    if ((m = RE_ADVERB.exec(s)) && !NOT_BEFORE.test(m[1])) {
+      rule = { u: ADVERB[m[2].toLowerCase()].u, n: ADVERB[m[2].toLowerCase()].n };
+      if (detail(rule, m[3] ? plain(m[3]) : '')) return { rule: rule, rest: m[1] };
+    }
+    return null;
+  }
+  /* Reads a due date, a repeat, a #topic and a ! for priority off the END of what was typed. off: { due, rep, topic, flag } turns a kind off. */
   function parseQuick(text, today, topics, off) {
     off = off || {};
-    var s = tidy(text), out = { title: s, due: null, topic: null, flag: false }, m, moved = true, guard = 0;
-    while (moved && guard++ < 6) {
+    var s = tidy(text), out = { title: s, due: null, rep: null, topic: null, flag: false }, m, moved = true, guard = 0;
+    while (moved && guard++ < 8) {
       moved = false;
       if (!off.flag && !out.flag && (m = /^(.*\S)\s+!{1,3}$/.exec(s))) { out.flag = true; s = m[1]; moved = true; continue; }
       if (!off.topic && out.topic == null && (m = /^(.*\S)\s+#([^\s#]+)$/.exec(s))) {
         var tp = matchTopic(topics || [], m[2]);
         if (tp) { out.topic = tp.id; s = m[1]; moved = true; continue; }
+      }
+      if (!off.rep && !out.rep) {
+        var r = trailingRepeat(s);
+        if (r) { out.rep = r.rule; s = r.rest; moved = true; continue; }
       }
       if (!off.due && !out.due) {
         var d = trailingDate(s, today);
@@ -1090,7 +1336,7 @@ var PL = (function () {
     st.topics.forEach(function (tp) { row(tp.id, tp.name, tp.c); });
     st.tasks.forEach(function (t) {
       var tp = t.topic != null ? findTopic(st, t.topic) : null, r = tp ? rows[tp.id] : row('none', 'No topic', -1);
-      if (isOpen(t)) { r.open++; r.oldest = Math.max(r.oldest, age(t, today)); }
+      if (isLive(t, today)) { r.open++; r.oldest = Math.max(r.oldest, age(t, today)); }
       else if (t.done && t.done >= from && t.done <= to) r.done++;
     });
     return order.map(function (k) { return rows[k]; }).filter(function (r) { return r.done || r.open; })
@@ -1104,7 +1350,7 @@ var PL = (function () {
       { key: 'old', label: OLD + ' days or more', n: 0 }
     ], oldest = null, total = 0;
     st.tasks.forEach(function (t) {
-      if (!isOpen(t)) return;
+      if (!isLive(t, today)) return;
       var a = age(t, today);
       bands[a >= OLD ? 3 : a >= stale ? 2 : a >= AGING ? 1 : 0].n++;
       total++;
@@ -1117,15 +1363,22 @@ var PL = (function () {
     st.tasks.forEach(function (t) { if (!f || t.c < f) f = t.c; });
     return f;
   }
-  var DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-  function plural(n, w, ws) { return n + ' ' + (n === 1 ? w : (ws || w + 's')); }
+  /* The most closed in one day before today, the first day that happened, and today's count so far. A record needs a best of 2 or more to beat. */
+  function bestDay(st, today) {
+    var by = {}, best = 0, on = null;
+    st.tasks.forEach(function (t) { if (t.done && t.done <= today) by[t.done] = (by[t.done] || 0) + 1; });
+    Object.keys(by).sort().forEach(function (d) { if (d !== today && by[d] > best) { best = by[d]; on = d; } });
+    var now = by[today] || 0;
+    return { today: now, best: best, on: on, record: best >= 2 && now > best, tie: best >= 2 && now === best };
+  }
   /* Everything the Score screen shows for one range, with a few plain sentences on what it means. */
   function score(st, range, today) {
     var s = series(st, range, today), r = s.range;
     var cur = windowStats(st, r.from, r.to), prev = windowStats(st, r.pfrom, r.pto);
     var first = firstDay(st), hasPrev = !!first && first <= r.pto;
     var ag = agingProfile(st, today), topics = byTopic(st, r.from, r.to, today), sk = streak(st, today);
-    var out = { range: r, rows: s.rows, cur: cur, prev: hasPrev ? prev : null, aging: ag, topics: topics, streak: sk, lines: [] };
+    var bd = bestDay(st, today);
+    var out = { range: r, rows: s.rows, cur: cur, prev: hasPrev ? prev : null, aging: ag, topics: topics, streak: sk, best: bd, lines: [] };
     var net = cur.added - cur.done, L = out.lines;
     if (!cur.done && !cur.added) {
       L.push('Nothing was added or closed in the last ' + r.span + '.');
@@ -1139,6 +1392,8 @@ var PL = (function () {
         : diff < 0 ? 'That is ' + (-diff) + ' fewer closed than in the ' + r.span + ' before.'
         : 'That matches the ' + r.span + ' before.');
     }
+    if (bd.record) L.push('Today is your best day yet: ' + bd.today + ' closed.');
+    else if (bd.best >= 2) L.push('Your best day so far is ' + bd.best + ' closed, on ' + MOS[+bd.on.slice(5, 7) - 1] + ' ' + dayOf(bd.on) + (bd.on.slice(0, 4) === today.slice(0, 4) ? '' : ', ' + bd.on.slice(0, 4)) + '.');
     if (ag.oldest) {
       L.push(ag.stale
         ? plural(ag.stale, 'open task has', 'open tasks have') + ' sat ' + st.settings.stale + ' days or more. The oldest, "' + ag.oldest.t + '", is at ' + plural(ag.oldest.age, 'day') + '.'
@@ -1149,8 +1404,8 @@ var PL = (function () {
     for (i = 1; i < 7; i++) if (wd[i] > wd[top]) top = i;
     if (total8 >= 20) L.push(DAY_NAMES[top] + ' is your strongest day: ' + wd[top] + ' closed over the last 8 weeks.');
     var busiest = topics.slice().sort(function (a, b) { return b.open - a.open; })[0];
-    if (busiest && busiest.open >= 3 && topics.length > 1 && L.length < 4) L.push(busiest.name + ' holds the most open tasks: ' + busiest.open + '.');
-    out.lines = L.slice(0, 4);
+    if (busiest && busiest.open >= 3 && topics.length > 1) L.push(busiest.name + ' holds the most open tasks: ' + busiest.open + '.');
+    out.lines = L.slice(0, 5);
     return out;
   }
 
@@ -1203,11 +1458,16 @@ var PL = (function () {
       t.steps.forEach(function (s) { if (!s.id) s.id = ++top; });
       t.ns = top + 1;
       var rep = cleanRep(raw.rep, t.due || c);
+      /* A weekly or yearly rule from version 1.0 on a task with no date counted from the day it was done. */
+      if (rep && !t.due && raw.rep.lead === undefined && !raw.rep.f && (raw.rep.u === 'w' || raw.rep.u === 'y')) rep = cleanRep({ u: raw.rep.u, n: rep.n, f: true }, c);
       if (rep) t.rep = rep;
+      if (!end && isYmd(raw.wk) && t.rep && t.due && raw.wk <= t.due) { t.wk = raw.wk; if (t.wk > today) t.c = t.wk; }
+      if (!end && t.c > today && !t.wk) t.c = today;
       if (done) { t.done = done; t.dt = isInt(raw.dt) && raw.dt > 0 ? raw.dt : fromYmd(done).getTime(); if (posInt(raw.nx)) t.nx = posInt(raw.nx); }
       else if (drop) t.drop = drop;
       else if (isYmd(raw.today)) t.today = raw.today;
       if (end && isYmd(raw.wt)) t.wt = raw.wt;
+      if (end && isYmd(raw.wc)) t.wc = raw.wc;
       if (isYmd(raw.sw)) t.sw = raw.sw;
       if (raw.demo) t.demo = true;
       st.tasks.push(t);
@@ -1217,18 +1477,19 @@ var PL = (function () {
     st.nextId = Math.max(posInt(data.nextId), maxId + 1);
     st.nextTopic = Math.max(posInt(data.nextTopic), maxTopic + 1);
     var s = data.settings && typeof data.settings === 'object' ? data.settings : {};
-    if (LIMIT_CHOICES.indexOf(Number(s.limit)) >= 0) st.settings.limit = Number(s.limit);
     if (STALE_CHOICES.indexOf(Number(s.stale)) >= 0) st.settings.stale = Number(s.stale);
     var m = data.meta && typeof data.meta === 'object' ? data.meta : {};
     st.meta.created = isYmd(m.created) ? m.created : firstDay(st);
+    if (st.meta.created && st.meta.created > today) st.meta.created = today;
     st.meta.lastBackup = typeof m.lastBackup === 'string' ? m.lastBackup.slice(0, 40) : null;
     st.meta.nudge = isYmd(m.nudge) ? m.nudge : null;
     st.meta.lastSweep = isYmd(m.lastSweep) ? m.lastSweep : null;
     return st;
   }
-  function describe(st) {
-    var c = { open: 0, done: 0, dropped: 0, topics: st.topics.length };
-    st.tasks.forEach(function (t) { if (isOpen(t)) c.open++; else if (t.done) c.done++; else c.dropped++; });
+  /* What a list holds, for the screen that asks before a backup replaces it. */
+  function describe(st, today) {
+    var c = { open: 0, waiting: 0, done: 0, dropped: 0, topics: st.topics.length };
+    st.tasks.forEach(function (t) { if (isOpen(t)) { if (isYmd(today) && isWaiting(t, today)) c.waiting++; else c.open++; } else if (t.done) c.done++; else c.dropped++; });
     return c;
   }
 
@@ -1257,6 +1518,12 @@ var PL = (function () {
     { t: 'Book a dentist cleaning', tp: 4, age: 22 },
     { t: 'Renew passport', tp: 5, age: 61, n: 'Needs a new photo first.' },
     { t: 'Back up phone photos', tp: 5, age: 0 }
+  ];
+  /* Repeating tasks whose last round is done; the next one is waiting for its day. */
+  var DEMO_WAIT = [
+    { t: 'Take out the recycling', tp: 1, rep: { u: 'w', n: 1, days: [3] } },
+    { t: 'Submit the timesheet', tp: 0, rep: { u: 'w', n: 1, days: [5] } },
+    { t: 'Review the monthly budget', tp: 3, rep: { u: 'm', n: 1, nth: 1, wd: 1, lead: 0 } }
   ];
   function addDemo(st, today) {
     var seed = 20261, n = 0;
@@ -1287,6 +1554,10 @@ var PL = (function () {
       if (o.today) t.today = today;
       for (i = 0; i < (o.ticked || 0); i++) t.steps[i].d = addDays(today, -Math.min(o.age, 2 + i));
     });
+    DEMO_WAIT.forEach(function (o) {
+      var rule = cleanRep(o.rep, today), due = nextDue(rule, today, today);
+      addTask(st, { t: o.t, topic: topicAt(o.tp), rep: rule, due: due, start: wakeOn(rule, due, today), demo: true }, today, stamp(today));
+    });
     if (!st.meta.created) st.meta.created = today;
     return st;
   }
@@ -1300,17 +1571,17 @@ var PL = (function () {
 
   return {
     APP_ID: APP_ID, VERSION: VERSION, MAX_TITLE: MAX_TITLE, MAX_STEP: MAX_STEP, MAX_STEPS: MAX_STEPS, MAX_TOPIC: MAX_TOPIC, MAX_TOPICS: MAX_TOPICS, MAX_NOTE: MAX_NOTE,
-    COLORS: COLORS, STALE_CHOICES: STALE_CHOICES, LIMIT_CHOICES: LIMIT_CHOICES, AGING: AGING, OLD: OLD, REPEATS: REPEATS, RANGES: RANGES,
+    COLORS: COLORS, STALE_CHOICES: STALE_CHOICES, LEADS: LEADS, MONTH_MAX: MONTH_MAX, AGING: AGING, OLD: OLD, RANGES: RANGES, WDS: WDS, DAY_NAMES: DAY_NAMES, MOS: MOS,
     tidy: tidy, clamp: clamp, median: median, plural: plural,
     ymd: ymd, fromYmd: fromYmd, isYmd: isYmd, addDays: addDays, dayDiff: dayDiff, dow: dow, addMonths: addMonths, monthStart: monthStart, monthEnd: monthEnd,
     blank: blank, addDefaultTopics: addDefaultTopics,
     findTopic: findTopic, topicByName: topicByName, addTopic: addTopic, renameTopic: renameTopic, recolorTopic: recolorTopic, moveTopic: moveTopic, deleteTopic: deleteTopic, topicUse: topicUse,
-    repKey: repKey, repLabel: repLabel, cleanRep: cleanRep, nextDue: nextDue,
-    findTask: findTask, isOpen: isOpen, isDone: isDone, isDropped: isDropped, closedOn: closedOn,
+    repLabel: repLabel, cleanRep: cleanRep, nextDue: nextDue, firstOn: firstOn, wakeOn: wakeOn, nthOf: nthOf, defaultLead: defaultLead, fits: fits, fitDue: fitDue,
+    findTask: findTask, isOpen: isOpen, isLive: isLive, isWaiting: isWaiting, isDone: isDone, isDropped: isDropped, closedOn: closedOn, wakeNow: wakeNow,
     addTask: addTask, editTask: editTask, completeTask: completeTask, reopenTask: reopenTask, dropTask: dropTask, purgeTask: purgeTask, setToday: setToday, markSwept: markSwept,
     addStep: addStep, editStep: editStep, toggleStep: toggleStep, moveStep: moveStep, deleteStep: deleteStep, nextStep: nextStep, stepCount: stepCount,
     age: age, ageLevel: ageLevel, dueIn: dueIn, lateBy: lateBy, openTasks: openTasks, bySmart: bySmart, byOldest: byOldest,
-    todayView: todayView, onToday: onToday, groups: groups, sweepList: sweepList, staleCount: staleCount, logDays: logDays, counts: counts,
+    todayView: todayView, onToday: onToday, groups: groups, waiting: waiting, sweepList: sweepList, staleCount: staleCount, logDays: logDays, counts: counts, bestDay: bestDay,
     parseQuick: parseQuick, matchTopic: matchTopic,
     rangeDef: rangeDef, series: series, windowStats: windowStats, streak: streak, byTopic: byTopic, agingProfile: agingProfile, score: score,
     exportData: exportData, importData: importData, describe: describe,
@@ -1324,7 +1595,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
   'use strict';
 
   /* ---------- small tools ---------- */
-  var KEY = 'punchlist.v1.', VERSION_NAME = '1.0';
+  var KEY = 'punchlist.v1.', VERSION_NAME = '1.1';
   var $ = function (id) { return document.getElementById(id); };
   var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
   var DOWL = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -1337,6 +1608,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
   var ICON = {
     check: S.replace('stroke-width="2"', 'stroke-width="3"') + '<path d="M5 12.5l4.6 4.6L19 7.4"/></svg>',
     plus: S.replace('stroke-width="2"', 'stroke-width="2.6"') + '<path d="M12 5v14M5 12h14"/></svg>',
+    minus: S.replace('stroke-width="2"', 'stroke-width="2.6"') + '<path d="M5 12h14"/></svg>',
     x: S + '<path d="M6 6l12 12M18 6L6 18"/></svg>',
     gear: S + '<path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg>',
     flag: S + '<path d="M6 21V4"/><path d="M6 4.5h11.5l-2.6 3.9 2.6 3.9H6z" fill="currentColor"/></svg>',
@@ -1380,6 +1652,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
   }
   function btnRow(list) { return el('div', { class: 'btn-row' }, list); }
   var calm = (function () { try { return window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+  var touchy = (function () { try { return window.matchMedia && matchMedia('(pointer: coarse)').matches; } catch (e) { return false; } })();
 
   /* ---------- words for dates ---------- */
   function sameYear(s) { return s.slice(0, 4) === today.slice(0, 4); }
@@ -1396,6 +1669,8 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     if (d < 7) return { text: 'Due ' + DOW[PL.dow(t.due)], cls: '', say: 'Due ' + DOWL[PL.dow(t.due)] };
     return { text: 'Due ' + fmtDate(t.due), cls: '', say: 'Due ' + fmtDate(t.due) };
   }
+  /* A day as it reads after "comes back" or "until". */
+  function onDay(s) { var d = PL.dayDiff(s, today); return d === 0 ? 'today' : d === 1 ? 'tomorrow' : fmtDay(s); }
   function ageText(a) { return a === 0 ? 'New' : a + 'd'; }
   function ageSay(a) { return a === 0 ? 'Added today' : 'On the list ' + plural(a, 'day'); }
   function num1(n) { return (Math.round(n * 10) / 10).toFixed(1).replace(/\.0$/, ''); }
@@ -1588,11 +1863,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     return el('span', { class: 'age l' + PL.ageLevel(st, t, today), title: ageSay(a) }, [icon('clock'), el('span', { class: 'sr', text: ageSay(a) + '. ' }), el('span', { 'aria-hidden': 'true', text: ageText(a) })]);
   }
   function metaLine(t, ctx) {
-    var m = el('span', { class: 'meta' }), due = dueWords(t), sc = PL.stepCount(t);
+    var m = el('span', { class: 'meta' }), due = dueWords(t), sc = PL.stepCount(t), wait = PL.isWaiting(t, today);
     if (ctx.topic !== false) { var tb = topicBit(t); if (tb) m.appendChild(tb); }
+    if (wait && t.wk !== t.due) m.appendChild(el('span', { class: 'tagm', text: 'Back ' + (PL.dayDiff(t.wk, today) === 1 ? 'tomorrow' : fmtDate(t.wk)) }));
     if (due) m.appendChild(el('span', { class: 'due ' + due.cls }, [due.cls === 'over' ? icon('warn') : null, due.text]));
     if (ctx.carried && t.today && t.today < today) m.appendChild(el('span', { class: 'tagm', title: 'On today\'s list since ' + fmtDay(t.today), text: 'Carried ' + PL.dayDiff(today, t.today) + 'd' }));
-    m.appendChild(ageBit(t));
+    if (!wait) m.appendChild(ageBit(t));
     if (sc.total) m.appendChild(el('span', { class: 'stp' }, [icon('steps'), el('span', { class: 'sr', text: 'Baby steps ' }), sc.done + '/' + sc.total]));
     if (t.rep) m.appendChild(el('span', { title: PL.repLabel(t.rep) }, [icon('repeat'), el('span', { class: 'sr', text: PL.repLabel(t.rep) })]));
     if (t.n) m.appendChild(el('span', { title: 'Has a note' }, [icon('note'), el('span', { class: 'sr', text: 'Has a note' })]));
@@ -1656,7 +1932,10 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     var res = change([id], function () { return PL.completeTask(st, id, today, Date.now()); });
     if (!res) return;
     if (li && !sheetOpen()) { li.classList.add('going'); renderSoon(340); } else render();
-    toast(res.spawned ? 'Done. Next one is due ' + fmtDay(res.spawned.due) + '.' : 'Done.', 'Undo', function () { doReopen(id, true); });
+    var msg = 'Done.', bd;
+    if (res.spawned) msg = PL.isWaiting(res.spawned, today) ? 'Done. It comes back ' + onDay(res.spawned.wk) + '.' : 'Done. The next one is due ' + onDay(res.spawned.due) + '.';
+    else { bd = PL.bestDay(st, today); if (bd.record) msg = 'Done. ' + bd.today + ' today, your best day yet.'; else if (bd.tie) msg = 'Done. ' + bd.today + ' today ties your best day.'; }
+    toast(msg, 'Undo', function () { doReopen(id, true); });
   }
   function doReopen(id, quiet) {
     var t = PL.findTask(st, id);
@@ -1671,6 +1950,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
         if (!x || !PL.isOpen(x)) return;
         if (was.done) { x.done = was.done; x.dt = was.dt; } else x.drop = was.drop;
         if (x.today) { x.wt = x.today; delete x.today; }
+        if (x.wk) { if (x.wk > PL.closedOn(x)) { x.wc = x.wk; x.c = PL.closedOn(x); } delete x.wk; }
         if (res.removed.length && next && !PL.findTask(st, next.id)) { st.tasks.push(next); x.nx = next.id; }
         else if (was.nx && PL.findTask(st, was.nx)) x.nx = was.nx;
       });
@@ -1701,15 +1981,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     return real >= 10 && since >= 2 ? 'This list is only on this phone, and it has never been backed up.' : null;
   }
   function renderToday() {
-    var v = PL.todayView(st, today), c = PL.counts(st, today), body = $('todayBody'), limit = st.settings.limit, total = v.left + v.done.length;
+    var v = PL.todayView(st, today), c = PL.counts(st, today), body = $('todayBody'), total = v.left + v.done.length, bd = PL.bestDay(st, today);
     $('tdDate').textContent = fmtLong(today);
     $('tdNum').textContent = v.left;
     $('tdOf').textContent = 'to do today';
-    $('tdDone').textContent = v.done.length + ' done today';
+    /* No cap on a day: the count of what is closed sits next to the most ever closed in one. */
+    var dn = $('tdDone');
+    dn.textContent = bd.record ? v.done.length + ' done · new best' : bd.best >= 2 ? v.done.length + ' done · best ' + bd.best : v.done.length + ' done today';
+    dn.className = bd.record ? 'win' : '';
+    if (bd.best >= 2) dn.title = 'Most closed in one day before today: ' + bd.best + ', on ' + fmtDay(bd.on); else dn.removeAttribute('title');
     var w = $('tdWarn');
     w.textContent = ''; w.className = '';
     if (v.over.length) { w.className = 'hot'; w.appendChild(icon('warn')); w.appendChild(document.createTextNode(v.over.length + ' overdue')); }
-    else if (limit && v.left > limit) { w.className = 'amb'; w.textContent = (v.left - limit) + ' over your limit'; }
     $('tdRail').style.width = (total ? Math.round(100 * v.done.length / total) : 0) + '%';
     body.textContent = '';
 
@@ -1720,9 +2003,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     })]));
     var nb = needsBackup();
     if (nb) body.appendChild(el('div', { class: 'banner' }, [el('p', { text: nb }), btn('Back up', 'small primary', doBackup), btn('Later', 'small quiet', function () { st.meta.nudge = PL.addDays(today, 7); saveCore(); render(); })]));
-    if (limit && v.left > limit) body.appendChild(el('div', { class: 'banner stale' }, [el('p', { text: v.left + ' on today\'s list and your limit is ' + limit + '. Move some out so the rest get done.' }), btn('Trim', 'small', openPlan)]));
 
-    if (!c.open && !v.done.length) emptyCard(body, 'Your list is clear', 'Put the first thing on it.', 'Add a task', function () { openAdd(); });
+    if (!c.open && !v.done.length && c.waiting) emptyCard(body, 'Nothing on the list today', c.waiting === 1 ? 'One repeating task comes back on its day.' : c.waiting + ' repeating tasks come back on their days.', 'Add a task', function () { openAdd(); });
+    else if (!c.open && !v.done.length) emptyCard(body, 'Your list is clear', 'Put the first thing on it.', 'Add a task', function () { openAdd(); });
     else if (!v.left && !v.done.length) emptyCard(body, 'Nothing set for today', 'Pull in the tasks you will finish before the day ends.', 'Plan my day', openPlan);
     else if (!v.left) emptyCard(body, 'Today is closed out', v.done.length === 1 ? 'One task done.' : v.done.length + ' tasks done.', c.open ? 'Pull in more' : '', openPlan);
 
@@ -1748,7 +2031,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     if (c.over) { o.className = 'hot'; o.appendChild(icon('warn')); o.appendChild(document.createTextNode(c.over + ' overdue')); }
 
     if (listTopic != null && listTopic !== 'none' && !PL.findTopic(st, listTopic)) listTopic = null;
-    var open = PL.openTasks(st), per = {}, none = 0;
+    var open = PL.openTasks(st, today), per = {}, none = 0;
     open.forEach(function (t) { if (t.topic != null && PL.findTopic(st, t.topic)) per[t.topic] = (per[t.topic] || 0) + 1; else none++; });
     if (listTopic === 'none' && !none) listTopic = null;
     chips.textContent = '';
@@ -1765,16 +2048,19 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     if (sw.length && !listQ) body.appendChild(el('div', { class: 'banner stale' }, [
       el('p', { text: plural(sw.length, 'task has', 'tasks have') + ' sat ' + st.settings.stale + '+ days with no date ahead. Decide on each one.' }), btn('Sweep', 'small primary', openSweep)
     ]));
-    var gs = PL.groups(st, listMode, today, { topic: listTopic, q: listQ });
-    if (!gs.length) {
-      if (!c.open) emptyCard(body, 'Nothing on the list', 'Tap + to add the first task.', 'Add a task', function () { openAdd(); });
+    var gs = PL.groups(st, listMode, today, { topic: listTopic, q: listQ }), wait = PL.waiting(st, today, { topic: listTopic, q: listQ });
+    if (!gs.length && !wait.length) {
+      if (!c.open && !c.waiting) emptyCard(body, 'Nothing on the list', 'Tap + to add the first task.', 'Add a task', function () { openAdd(); });
       else emptyCard(body, 'No match', 'No open task fits that search or topic.', 'Show everything', function () { listQ = ''; listTopic = null; $('listSearch').value = ''; renderList(); });
       return;
     }
+    if (!gs.length) body.appendChild(el('p', { class: 'note lone', text: listQ || listTopic != null ? 'Nothing on the list fits that search or topic right now.' : 'Nothing is on the list right now.' }));
     gs.forEach(function (g) {
       var tp = g.topic != null ? PL.findTopic(st, g.topic) : null;
       section(body, g.title, g.tasks, { topic: listMode !== 'topic', dot: tp ? tp.c : null, carried: false }, g.tone || '');
     });
+    /* Repeating tasks whose next round is not due back yet. */
+    section(body, 'Coming back later', wait, { carried: false }, '', 'quiet');
   }
 
   /* ---------- Done ---------- */
@@ -1854,14 +2140,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
   }
 
   /* ---------- quick add ---------- */
-  var add = { topic: null, due: null, flag: false, today: false, steps: false, off: {} }, addDue = null;
+  var REP_PRESETS = [
+    { label: 'Every day', rep: { u: 'd', n: 1 } },
+    { label: 'Weekdays', rep: { u: 'w', n: 1, days: [1, 2, 3, 4, 5] } },
+    { label: 'Every week', rep: { u: 'w', n: 1 } },
+    { label: 'Every month', rep: { u: 'm', n: 1 } },
+    { label: 'Every year', rep: { u: 'y', n: 1 } }
+  ];
+  /* rep: the place in REP_PRESETS of a repeat picked by hand, or null. A repeat typed into the text is read fresh each time. */
+  var add = { topic: null, due: null, flag: false, today: false, steps: false, rep: null, repOpen: false, off: {} }, addDue = null;
   function addRead() {
     var p = PL.parseQuick($('addText').value, today, st.topics, add.off);
-    return { title: p.title, due: add.due || p.due, topic: add.topic != null ? add.topic : p.topic, flag: add.flag || p.flag };
+    var due = add.due || p.due, raw = add.rep != null ? REP_PRESETS[add.rep].rep : p.rep;
+    return { title: p.title, due: due, topic: add.topic != null ? add.topic : p.topic, flag: add.flag || p.flag, rep: raw ? PL.cleanRep(raw, due || today) : null };
   }
   function keepTyping() { try { $('addText').focus({ preventScroll: true }); } catch (e) {} }
   function drawAdd() {
-    var r = addRead(), tHost = $('addTopics'), oHost = $('addOpts'), typed = PL.tidy($('addText').value), saves = $('addSaves');
+    var r = addRead(), tHost = $('addTopics'), oHost = $('addOpts'), rHost = $('addRep'), typed = PL.tidy($('addText').value), saves = $('addSaves'), first;
     tHost.textContent = '';
     st.topics.forEach(function (tp) {
       tHost.appendChild(topicChip(tp.name, r.topic === tp.id, function () {
@@ -1883,6 +2178,13 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
       if (!r.flag) add.flag = true; else if (add.flag) add.flag = false; else add.off.flag = true;
       drawAdd(); keepTyping();
     }));
+    /* Lit, there is a repeat, and the line under the text box says which. A tap drops it: a picked one is unpicked, a typed one is left in the text as words. */
+    var repChip = toggleChip('Repeat', !!r.rep, 'repeat', function () {
+      if (add.rep != null) add.rep = null; else if (r.rep) add.off.rep = true; else add.repOpen = !add.repOpen;
+      drawAdd(); keepTyping();
+    });
+    if (!r.rep) repChip.setAttribute('aria-expanded', add.repOpen ? 'true' : 'false');
+    oHost.appendChild(repChip);
     oHost.appendChild(toggleChip('Baby steps', add.steps, 'steps', function () {
       add.steps = !add.steps;
       var box = $('addSteps');
@@ -1890,9 +2192,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
       if (add.steps && !box.firstChild) { addStepInput(); box.firstChild.focus(); } else keepTyping();
       drawAdd();
     }));
+    rHost.textContent = '';
+    rHost.hidden = !(add.repOpen || add.rep != null);
+    if (!rHost.hidden) REP_PRESETS.forEach(function (ps, i) {
+      rHost.appendChild(toggleChip(ps.label, add.rep === i, null, function () { add.rep = add.rep === i ? null : i; drawAdd(); keepTyping(); }));
+    });
     saves.textContent = '';
-    if (!typed) saves.textContent = 'End with a day, #topic or ! and it files itself: Send budget fri #work !';
-    else if (r.title !== typed) { saves.appendChild(document.createTextNode('Saves as ')); saves.appendChild(el('b', { text: r.title })); }
+    if (!typed) { saves.textContent = 'End with a day, a repeat, #topic or ! and it files itself: "Send budget fri #work !" or "Gym every mon wed fri"'; return; }
+    if (r.title !== typed) { saves.appendChild(document.createTextNode('Saves as ')); saves.appendChild(el('b', { text: r.title })); saves.appendChild(document.createTextNode('. ')); }
+    if (r.rep) {
+      first = r.due || PL.firstOn(r.rep, today);
+      saves.appendChild(el('span', { class: 'rep-read' }, [icon('repeat'), PL.repLabel(r.rep) + (first ? ', first one due ' + onDay(first) : '') + '.']));
+    }
   }
   function addStepInput() {
     var box = $('addSteps'), n = box.children.length;
@@ -1909,7 +2220,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
   }
   function openAdd() {
     if (sheetOpen()) closeSheet();
-    add = { topic: view === 'list' && typeof listTopic === 'number' ? listTopic : null, due: null, flag: false, today: false, steps: false, off: {} };
+    add = { topic: view === 'list' && typeof listTopic === 'number' ? listTopic : null, due: null, flag: false, today: false, steps: false, rep: null, repOpen: false, off: {} };
     $('addText').value = '';
     $('addSteps').textContent = ''; $('addSteps').hidden = true;
     $('addLast').hidden = true;
@@ -1929,17 +2240,18 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     var r = addRead(), box = $('addSteps'), steps = [], i;
     if (!r.title) { $('addText').classList.remove('shake'); void $('addText').offsetWidth; $('addText').classList.add('shake'); keepTyping(); return; }
     if (add.steps) for (i = 0; i < box.children.length; i++) if (PL.tidy(box.children[i].value)) steps.push(box.children[i].value);
-    var t = change([], function () { return PL.addTask(st, { t: r.title, due: r.due, topic: r.topic, flag: r.flag, today: add.today, steps: steps }, today, Date.now()); });
+    var t = change([], function () { return PL.addTask(st, { t: r.title, due: r.due, topic: r.topic, flag: r.flag, today: add.today, steps: steps, rep: r.rep }, today, Date.now()); });
     if (!t) return;
     if (!started) { started = true; keepStorage(); }
     var id = t.id, last = $('addLast'), bits = [];
     if (t.due) bits.push(relDay(t.due));
     if (t.topic != null) bits.push(PL.findTopic(st, t.topic).name);
+    if (t.rep) bits.push(PL.repLabel(t.rep));
     last.textContent = '';
     last.appendChild(el('span', {}, ['Added ', el('b', { text: t.t }), bits.length ? ' · ' + bits.join(' · ') : '']));
     last.appendChild(el('button', { type: 'button', class: 'linkish', text: 'Undo', on: { click: function () { change([id], function () { PL.purgeTask(st, id); }); last.hidden = true; render(); keepTyping(); } } }));
     last.hidden = false;
-    add.due = null; add.flag = false; add.today = false; add.steps = false; add.off = {};
+    add.due = null; add.flag = false; add.today = false; add.steps = false; add.rep = null; add.repOpen = false; add.off = {};
     $('addText').value = '';
     box.textContent = ''; box.hidden = true;
     drawAdd();
@@ -1952,9 +2264,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     var t = PL.findTask(st, id);
     if (!t) return;
     if (!PL.isOpen(t)) { openClosed(id); return; }
-    var pend = 0, titleIn = null, noteIn = null, editing = null, editSave = null, naming = false;
+    var pend = 0, titleIn = null, noteIn = null, editing = null, editSave = null, naming = false, afterSet = null;
     function live() { return PL.findTask(st, id); }
-    function set(f) { change([id], function () { PL.editTask(st, id, f, today); }); }
+    function set(f) { change([id], function () { PL.editTask(st, id, f, today); }); if (afterSet) afterSet(); }
     function flush() {
       clearTimeout(pend); pend = 0;
       var x = live(), f = {}, any = false;
@@ -1973,17 +2285,23 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
       titleIn.addEventListener('input', function () { grow(titleIn); later(); });
       titleIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); titleIn.blur(); } });
       box.appendChild(titleIn);
-      var info = el('p', { class: 'info' }), whenHost = el('div'), topicHost = el('div'), stepList = el('ul', { class: 'steps' }), repNote = el('p', { class: 'note', style: 'margin-top:6px' });
+      var info = el('p', { class: 'info' }), whenHost = el('div'), topicHost = el('div'), stepList = el('ul', { class: 'steps' }), repHost = el('div', { class: 'rep' }), dropNote = el('p', { class: 'note', style: 'margin-top:10px' });
+      /* Kept in place while the controls above it are redrawn, so a screen reader hears each change. */
+      var repSays = el('p', { class: 'note rep-says', role: 'status' });
       var agePill = el('span'), ageWords = el('span'), addedPick = el('input', { type: 'date', 'aria-label': 'Change the day this was added', max: today, min: '2000-01-01' });
-      addedPick.addEventListener('change', function () { if (PL.isYmd(addedPick.value)) { set({ c: addedPick.value }); drawInfo(); } });
-      info.appendChild(agePill); info.appendChild(ageWords); info.appendChild(el('label', { class: 'linkish' }, ['Change', addedPick]));
+      addedPick.addEventListener('change', function () { if (PL.isYmd(addedPick.value)) set({ c: addedPick.value }); });
+      var addedLab = el('label', { class: 'linkish' }, ['Change', addedPick]);
+      var wakeBtn = el('button', { type: 'button', class: 'linkish', text: 'Bring it back now', on: { click: function () { change([id], function () { PL.wakeNow(st, id, today); }); drawInfo(); drawWhen(); drawRep(); } } });
+      info.appendChild(agePill); info.appendChild(ageWords); info.appendChild(addedLab); info.appendChild(wakeBtn);
       box.appendChild(info);
       var dueHost = el('div', { class: 'chips wrapit' }), optHost = el('div', { class: 'opts' });
       var due = dueRow(dueHost, function (date) { var x = live(); set({ due: date && date === x.due ? null : date }); drawWhen(); drawRep(); }, { clear: true });
       whenHost.appendChild(dueHost); whenHost.appendChild(optHost);
 
       function drawInfo() {
-        var x = live(), a = PL.age(x, today);
+        var x = live(), a = PL.age(x, today), wait = PL.isWaiting(x, today);
+        agePill.hidden = wait; addedLab.hidden = wait; wakeBtn.hidden = !wait;
+        if (wait) { ageWords.textContent = 'Off the list until ' + onDay(x.wk) + '.'; return; }
         agePill.className = 'age l' + PL.ageLevel(st, x, today);
         agePill.textContent = '';
         agePill.appendChild(icon('clock')); agePill.appendChild(document.createTextNode(ageText(a)));
@@ -2044,13 +2362,129 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
           stepList.appendChild(li);
         });
       }
-      function drawRep() {
-        var x = live();
-        repNote.textContent = x.rep ? (x.due ? 'When you finish it, the next one goes on the list with its next due date.' : 'With no due date, the next one is due counting from the day you finish this one.') : '';
-        repNote.hidden = !x.rep;
+      /* The repeat editor. Every control saves at once; the sentence under it says what the settings add up to. */
+      var UNIT_WORD = { d: 'day', w: 'week', m: 'month', y: 'year' };
+      var LEAD_WORD = { '0': 'On its due date', '1': '1 day before', '3': '3 days before', '7': 'A week before', '14': '2 weeks before', '30': 'A month before', '-1': 'Right away' };
+      var LEADS_FOR = { d: [0, -1], w: [0, 1, 3, -1], m: [0, 1, 3, 7, 14, -1], y: [0, 1, 3, 7, 14, 30, -1] };
+      var NTHS = [[1, 'first'], [2, 'second'], [3, 'third'], [4, 'fourth'], [-1, 'last']], WEEK = [1, 2, 3, 4, 5, 6, 0];
+      function nthWord(n) { var t = n % 100; return n + (t >= 11 && t <= 13 ? 'th' : ['th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th'][n % 10]); }
+      /* Save a rule. When its days change and the task's date is no longer one of them, the task moves to the rule's next day:
+         from today for a task on the list, from tomorrow for a round that is still waiting, since today's round is already done. */
+      function setRep(raw, keepDate) {
+        var x = live(), rule = raw ? PL.cleanRep(raw, x.due || today) : null, f = { rep: rule }, d;
+        if (rule && !keepDate) { d = PL.fitDue(rule, x.due || null, PL.isWaiting(x, today) ? PL.addDays(today, 1) : today); if (d !== (x.due || null)) f.due = d; }
+        set(f); drawWhen(); drawRep();
       }
+      /* Every tap redraws the editor, and a new rule can add or drop a line of due-date chips above it. The control that was
+         tapped is remembered so it can be put back exactly where the finger left it, and so a keyboard keeps its place. */
+      var tapped = null;
+      function noteTap(e) {
+        var k = e.target && e.target.closest ? e.target.closest('[data-k]') : null, mine;
+        tapped = mine = k ? { k: k.getAttribute('data-k'), top: k.getBoundingClientRect().top, focus: document.activeElement === k } : null;
+        /* A tap that changes nothing leaves no redraw to use this up, so it is forgotten as soon as the tap is over. */
+        setTimeout(function () { if (tapped === mine) tapped = null; }, 0);
+      }
+      repHost.addEventListener('click', noteTap, true);
+      repHost.addEventListener('change', noteTap, true);
+      function drawRep() {
+        var x = live(), r = x.rep || null, base = x.due || today, i;
+        /* The rule with some parts changed and some left out. */
+        function tweak(put, drop, keepDate) {
+          var o = {}, key;
+          for (key in r) if (Object.prototype.hasOwnProperty.call(r, key) && (drop || []).indexOf(key) < 0) o[key] = r[key];
+          for (key in put) if (Object.prototype.hasOwnProperty.call(put, key)) o[key] = put[key];
+          setRep(o, keepDate);
+        }
+        function seg(label, list, cur, pick, k) {
+          var s = el('div', { class: 'seg-ctl', role: 'group', 'aria-label': label });
+          list.forEach(function (o) {
+            s.appendChild(el('button', { type: 'button', 'data-k': k + o[0], 'aria-pressed': o[0] === cur ? 'true' : 'false', text: o[1], on: { click: function () { if (o[0] !== cur) pick(o[0]); } } }));
+          });
+          return s;
+        }
+        function choose(label, list, cur, pick, k, cls) {
+          var s = el('select', { 'aria-label': label, 'data-k': k, class: cls });
+          list.forEach(function (o) { var op = el('option', { value: String(o[0]), text: o[1] }); if (o[0] === cur) op.selected = true; s.appendChild(op); });
+          s.addEventListener('change', function () { pick(+s.value); });
+          return s;
+        }
+        function row(k, kids) { return el('div', { class: 'rep-row' }, [el('span', { class: 'rep-k', text: k })].concat(kids)); }
+        repHost.textContent = '';
+        repSays.textContent = ''; repSays.hidden = !r;
+        repHost.appendChild(seg('Repeat', [['', 'Off'], ['d', 'Day'], ['w', 'Week'], ['m', 'Month'], ['y', 'Year']], r ? r.u : '', function (u) { setRep(u ? { u: u, n: 1 } : null); }, 'u'));
+        if (r) {
+          repHost.appendChild(row('Every', [
+            el('div', { class: 'stepper', role: 'group', 'aria-label': 'Every how many ' + UNIT_WORD[r.u] + 's' }, [
+              el('button', { type: 'button', 'data-k': 'less', 'aria-label': 'One fewer', disabled: r.n <= 1, icon: 'minus', on: { click: function () { tweak({ n: r.n - 1 }, null, true); } } }),
+              el('b', { text: String(r.n) }),
+              el('button', { type: 'button', 'data-k': 'more', 'aria-label': 'One more', disabled: r.n >= 99, icon: 'plus', on: { click: function () { tweak({ n: r.n + 1 }, null, true); } } })
+            ]),
+            el('span', { class: 'rep-u', text: UNIT_WORD[r.u] + (r.n === 1 ? '' : 's') })
+          ]));
+          repHost.appendChild(seg('Count the next one', [[false, 'On a schedule'], [true, 'After I finish it']], !!r.f, function (f) {
+            if (f) setRep({ u: r.u, n: r.n, f: true, lead: r.lead }, true); else setRep({ u: r.u, n: r.n, lead: r.lead });
+          }, 'f'));
+          if (!r.f && r.u === 'w') {
+            var wd = el('div', { class: 'wd-row', role: 'group', 'aria-label': 'On these days' });
+            WEEK.forEach(function (d) {
+              var on = r.days.indexOf(d) >= 0;
+              wd.appendChild(el('button', { type: 'button', 'data-k': 'wd' + d, 'aria-pressed': on ? 'true' : 'false', 'aria-label': PL.DAY_NAMES[d], text: PL.WDS[d], on: { click: function () {
+                var days = r.days.filter(function (k) { return k !== d; });
+                if (!on) days.push(d);
+                if (!days.length) { toast('A weekly repeat needs at least one day.'); return; }
+                tweak({ days: days });
+              } } }));
+            });
+            repHost.appendChild(wd);
+            if (r.days.join('') !== '12345') repHost.appendChild(el('button', { type: 'button', class: 'linkish rep-link', 'data-k': 'wdays', text: 'Monday to Friday', on: { click: function () { tweak({ days: [1, 2, 3, 4, 5] }); } } }));
+          }
+          if (!r.f && r.u === 'm') {
+            repHost.appendChild(seg('Which day of the month', [[false, 'On a date'], [true, 'On a weekday']], !!r.nth, function (byDay) {
+              if (byDay) tweak({ nth: PL.nthOf(base), wd: PL.dow(base) }, ['a']); else tweak({ a: +base.slice(8, 10) }, ['nth', 'wd']);
+            }, 'by'));
+            if (r.nth) {
+              repHost.appendChild(row('On the', [
+                choose('Which one', NTHS, r.nth, function (v) { tweak({ nth: v }); }, 'nth'),
+                choose('Weekday', WEEK.map(function (d) { return [d, PL.DAY_NAMES[d]]; }), r.wd, function (v) { tweak({ wd: v }); }, 'wd')
+              ]));
+            } else {
+              var dates = [];
+              for (i = 1; i <= 30; i++) dates.push([i, nthWord(i)]);
+              dates.push([31, 'last day']);
+              repHost.appendChild(row('On the', [choose('Day of the month', dates, Math.min(r.a, 31), function (v) { tweak({ a: v }); }, 'a')]));
+            }
+          }
+          if (!r.f && r.u === 'y') {
+            var days = [];
+            for (i = 1; i <= PL.MONTH_MAX[r.mo - 1]; i++) days.push([i, String(i)]);
+            repHost.appendChild(row('On', [
+              choose('Month', MONL.map(function (m, k) { return [k + 1, m]; }), r.mo, function (v) { tweak({ mo: v }); }, 'mo'),
+              choose('Day', days, r.a, function (v) { tweak({ a: v }); }, 'a', 'narrow')
+            ]));
+          }
+          var leads = LEADS_FOR[r.u].slice();
+          if (leads.indexOf(r.lead) < 0) leads.push(r.lead);
+          repHost.appendChild(row('Back on the list', [choose('When the next one goes back on the list', leads.map(function (v) { return [v, LEAD_WORD[v]]; }), r.lead, function (v) { tweak({ lead: v }, null, true); }, 'lead')]));
+          repSays.appendChild(el('b', { text: PL.repLabel(r) + '. ' }));
+          repSays.appendChild(document.createTextNode(
+            r.f ? 'The next one ' + (r.lead < 0 ? 'goes straight back on the list.' : r.lead === 0 ? 'stays off the list until it is due.' : 'comes back on the list ' + LEAD_WORD[r.lead].toLowerCase() + ' it is due.')
+              : 'After this one, the next is due ' + fmtDay(PL.nextDue(r, base, today)) + (r.lead < 0 ? ' and goes straight back on the list.' : r.lead === 0 ? ' and stays off the list until then.' : ' and comes back on the list ' + LEAD_WORD[r.lead].toLowerCase() + '.')));
+        }
+        dropNote.textContent = 'Changes save as you make them. Drop takes a task off the list without counting it as done' + (r ? ', and ends its repeat.' : '.');
+        if (tapped) {
+          var again = repHost.querySelector('[data-k="' + tapped.k + '"]');
+          if (again) {
+            $('sheet').scrollTop += again.getBoundingClientRect().top - tapped.top;
+            /* On a phone a list that is given the focus opens itself again, so only buttons take it back there. */
+            if (tapped.focus && !again.disabled && !(again.tagName === 'SELECT' && touchy)) { try { again.focus({ preventScroll: true }); } catch (e) {} }
+          }
+          tapped = null;
+        }
+      }
+      afterSet = drawInfo;
 
       box.appendChild(el('div', { class: 'fld' }, [el('span', { class: 'lab', text: 'Due' }), whenHost]));
+      box.appendChild(el('div', { class: 'fld' }, [el('span', { class: 'lab', text: 'Repeat' }), repHost, repSays]));
       box.appendChild(el('div', { class: 'fld' }, [el('span', { class: 'lab', text: 'Topic' }), topicHost]));
 
       var stepIn = el('input', { type: 'text', maxlength: PL.MAX_STEP, placeholder: 'Smallest next action', 'aria-label': 'Add a baby step', autocapitalize: 'sentences', enterkeyhint: 'done' });
@@ -2065,16 +2499,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
       stepIn.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); addStepNow(); } });
       box.appendChild(el('div', { class: 'fld' }, [el('span', { class: 'lab', text: 'Baby steps' }), stepList, el('div', { class: 'step-add' }, [stepIn, btn('Add', 'small', addStepNow)])]));
 
-      var rep = el('select', { 'aria-label': 'Repeat' }), key = PL.repKey(t.rep), found = false;
-      PL.REPEATS.forEach(function (r) { var o = el('option', { value: r.key, text: r.label }); if (r.key === key) { o.selected = true; found = true; } rep.appendChild(o); });
-      if (!found) { var extra = el('option', { value: key, text: PL.repLabel(t.rep) }); extra.selected = true; rep.appendChild(extra); }
-      rep.addEventListener('change', function () {
-        var pickd = null;
-        PL.REPEATS.forEach(function (r) { if (r.key === rep.value) pickd = r.rep || null; });
-        if (rep.value && !pickd) return;
-        set({ rep: pickd }); drawRep();
-      });
-      box.appendChild(el('label', { class: 'fld' }, [el('span', { class: 'lab', text: 'Repeat' }), rep, repNote]));
 
       noteIn = el('textarea', { rows: '2', maxlength: PL.MAX_NOTE, placeholder: 'Anything you need when you sit down to do it' });
       noteIn.value = t.n || '';
@@ -2085,7 +2509,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
         btn('Complete', 'primary', function () { flush(); closeSheet(); doComplete(id); }, 'check'),
         btn('Drop', 'danger', function () { flush(); closeSheet(); doDrop(id); })
       ]));
-      box.appendChild(el('p', { class: 'note', style: 'margin-top:10px', text: 'Changes save as you make them. Drop takes a task off the list without counting it as done.' }));
+      box.appendChild(dropNote);
 
       drawInfo(); drawWhen(); drawTopic(); drawSteps(); drawRep();
       grow(titleIn); grow(noteIn);
@@ -2126,15 +2550,15 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
   /* ---------- plan my day ---------- */
   function openPlan() {
     openSheet(function (box) {
-      var limit = st.settings.limit, status = el('p', { class: 'note', style: 'margin-top:10px', role: 'status' }), held = el('div'), ul = el('ul', { class: 'pick' });
+      var status = el('p', { class: 'note', style: 'margin-top:10px', role: 'status' }), held = el('div'), ul = el('ul', { class: 'pick' });
       sheetHead(box, 'Plan my day', 'Pick what you will finish before the day ends.');
       function drawStatus() {
         var v = PL.todayView(st, today);
-        status.textContent = v.left + ' on today\'s list' + (limit ? ', limit ' + limit : '') + '.' + (limit && v.left > limit ? ' Over the limit: take some out.' : '');
+        status.textContent = v.left + ' on today\'s list' + (v.done.length ? ', ' + v.done.length + ' done so far.' : '.');
       }
       /* What is due or overdue is on today's list whether it was picked or not. The only way out is a new date. */
       function drawHeld() {
-        var due = PL.openTasks(st).filter(function (t) { return t.due && t.due <= today; }).sort(PL.bySmart), list = el('ul', { class: 'pick held' });
+        var due = PL.openTasks(st, today).filter(function (t) { return t.due && t.due <= today; }).sort(PL.bySmart), list = el('ul', { class: 'pick held' });
         held.textContent = '';
         if (!due.length) return;
         held.appendChild(el('h3', { text: 'Due or overdue' }));
@@ -2146,7 +2570,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
         });
         held.appendChild(list);
       }
-      var pool = PL.openTasks(st).filter(function (t) { return !(t.due && t.due <= today); }).sort(function (a, b) {
+      var pool = PL.openTasks(st, today).filter(function (t) { return !(t.due && t.due <= today); }).sort(function (a, b) {
         return ((b.today ? 1 : 0) - (a.today ? 1 : 0)) || PL.bySmart(a, b);
       });
       pool.forEach(function (t) {
@@ -2251,8 +2675,6 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
       box.appendChild(el('h3', { text: 'Topics' }));
       box.appendChild(el('p', { class: 'note', text: st.topics.length ? st.topics.map(function (t) { return t.name; }).join(', ') : 'No topics yet.' }));
       box.appendChild(btnRow([btn('Edit topics', 'small', openTopics)]));
-      segSetting(box, 'Daily limit', 'Today warns you when more than this is on it. A short list gets finished.',
-        PL.LIMIT_CHOICES.map(function (n) { return { v: n, label: n ? String(n) : 'Off' }; }), st.settings.limit, function (v) { st.settings.limit = v; saveCore(); });
       segSetting(box, 'Stale after', 'Tasks older than this turn amber and show up in the sweep.',
         PL.STALE_CHOICES.map(function (n) { return { v: n, label: n + ' days' }; }), st.settings.stale, function (v) { st.settings.stale = v; saveCore(); });
 
@@ -2333,8 +2755,9 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
       sheetHead(box, 'How Punch List works');
       var ol = el('ul', { class: 'help' });
       [
-        ['Capture fast.', 'Tap +, type, press return. End with a day, #topic or ! and it files itself: "Send budget fri #work !"'],
-        ['Today is the short list.', 'It holds what is overdue, what is due, and what you pull in with Plan my day. Keep it under your daily limit.'],
+        ['Capture fast.', 'Tap +, type, press return. End with a day, a repeat, #topic or ! and it files itself: "Send budget fri #work !" or "Gym every mon wed fri".'],
+        ['Today is what you close before the day ends.', 'It holds what is overdue, what is due, and what you pull in with Plan my day. There is no cap. The strip counts what you close today next to your best day so far.'],
+        ['Repeats come back on their day.', 'Open a task and set Repeat: chosen weekdays, a date each month, the first Monday, or a count from the day you finish. The next round stays off the list until it is due. The List keeps those under Coming back later.'],
         ['Every task shows its age.', 'The clock badge counts days on the list. A week old gets an outline. Past your stale mark it turns amber.'],
         ['Stuck? Add a baby step.', 'Write the smallest next action. The list shows that step under the task, with its own circle to tick.'],
         ['Sweep the stale ones.', 'When old tasks pile up, the List offers a sweep: do it today, break it down, give it a date, or drop it.'],
@@ -2409,7 +2832,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     try { data = JSON.parse(text); } catch (e) { toast('That is not a Punch List backup.'); return; }
     try { incoming = PL.importData(data, today); }
     catch (e2) { toast(e2 && e2.message === 'other-app' ? 'That backup is from a different app.' : 'That is not a Punch List backup.'); return; }
-    var d = PL.describe(incoming), when = data && typeof data.exportedAt === 'string' ? PL.ymd(new Date(data.exportedAt)) : null;
+    var d = PL.describe(incoming, today), now = PL.describe(st, today), when = data && typeof data.exportedAt === 'string' ? PL.ymd(new Date(data.exportedAt)) : null;
     function apply() {
       st = incoming; started = true; listTopic = null; listQ = ''; $('listSearch').value = ''; sel = null;
       saveAll(); keepStorage();
@@ -2419,9 +2842,12 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     openSheet(function (box) {
       sheetHead(box, 'Restore this backup?');
       var dl = el('dl', { class: 'facts' });
-      [['Open tasks', d.open], ['Done', d.done], ['Dropped', d.dropped], ['Topics', d.topics], ['Saved on', PL.isYmd(when) ? fmtDay(when) : 'Unknown']].forEach(function (r) { dl.appendChild(el('div', {}, [el('dt', { text: r[0] }), el('dd', { text: String(r[1]) })])); });
+      [['Open tasks', d.open], ['Coming back later', d.waiting], ['Done', d.done], ['Dropped', d.dropped], ['Topics', d.topics], ['Saved on', PL.isYmd(when) ? fmtDay(when) : 'Unknown']].forEach(function (r) {
+        if (r[0] === 'Coming back later' && !r[1]) return;
+        dl.appendChild(el('div', {}, [el('dt', { text: r[0] }), el('dd', { text: String(r[1]) })]));
+      });
       box.appendChild(dl);
-      if (hasAnything()) box.appendChild(el('p', { class: 'note', style: 'margin-top:10px', text: 'This replaces everything on this phone now: ' + plural(PL.describe(st).open, 'open task') + ' and ' + PL.describe(st).done + ' done.' }));
+      if (hasAnything()) box.appendChild(el('p', { class: 'note', style: 'margin-top:10px', text: 'This replaces everything on this phone now: ' + plural(now.open + now.waiting, 'open task') + ' and ' + now.done + ' done.' }));
       box.appendChild(btnRow([btn('Restore', 'primary', apply), btn('Cancel', '', closeSheet)]));
     });
   }
@@ -2648,7 +3074,7 @@ if (typeof module !== 'undefined' && module.exports) module.exports = PL;
     $('addForm').addEventListener('submit', function (e) { e.preventDefault(); addGo(); });
     $('addText').addEventListener('input', drawAdd);
     /* Tapping a chip must not take the cursor out of the text box, or the keyboard would drop and come back. */
-    ['addTopics', 'addDue', 'addOpts'].forEach(function (id) {
+    ['addTopics', 'addDue', 'addOpts', 'addRep'].forEach(function (id) {
       $(id).addEventListener('mousedown', function (e) { if (e.target && e.target.tagName !== 'INPUT') e.preventDefault(); });
     });
     $('listSearch').parentNode.insertBefore(icon('search'), $('listSearch'));
